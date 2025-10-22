@@ -223,5 +223,51 @@
 
     document.getElementById("year").textContent = new Date().getFullYear();
   </script>
+  
+<script type="text/javascript" src="https://cdn.emailjs.com/sdk/3.2.0/email.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  // ✅ Initialize EmailJS
+  emailjs.init("06sqX7partRGtOmFk");
+
+  const form = document.getElementById("bookingForm");
+  const statusBox = document.getElementById("formStatus");
+
+  function showStatus(msg, isError = false) {
+    statusBox.textContent = msg;
+    statusBox.style.color = isError ? "crimson" : "#333";
+  }
+
+  // ✅ Handle form submission
+  form.addEventListener("submit", async function (e) {
+    e.preventDefault(); // stop form from reloading the page
+    showStatus("⏳ Sending booking... please wait");
+
+    const fd = new FormData(form);
+    const formData = Object.fromEntries(fd.entries());
+
+    try {
+      await emailjs.send("service_6eoswjy", "template_ofol37f", formData);
+      showStatus("🎉 Booking sent successfully! Our team will contact you shortly.");
+      form.reset();
+      confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+    } catch (error) {
+      console.error("EmailJS Error:", error);
+      showStatus("❌ Failed to send booking. Please try again later.", true);
+    }
+  });
+
+  // ✅ WhatsApp dropdown toggle
+  window.toggleContacts = function () {
+    const list = document.getElementById("contactList");
+    list.style.display = list.style.display === "flex" ? "none" : "flex";
+  };
+
+  // ✅ Dynamic year in footer
+  document.getElementById("year").textContent = new Date().getFullYear();
+});
+</script>
 </body>
 </html>
